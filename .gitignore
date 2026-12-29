@@ -1,0 +1,18 @@
+# 敏感凭据与运行时数据，严禁提交到任何仓库
+config.json
+pc/config.json
+*cookies*.txt
+*.token
+.cooldown_state.json
+inbox/
+staging/
+done/
+failed/
+processed/
+__pycache__/
+*.pyc
+*.tmp
+*.mp4
+*.m4a
+*.wav
+*.srt

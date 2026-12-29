@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiliBridge 双端自动化软件 · 傻瓜式配置与使用手册</title>
+<style>
+  :root {
+    --bg: #f6f8fc; --card: #fff; --text: #1c2434; --muted: #5a6578;
+    --blue: #2563eb; --blue-soft: #eff6ff; --green: #059669; --green-soft: #ecfdf5;
+    --amber: #d97706; --amber-soft: #fffbeb; --border: #e5e7eb; --r: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 14px 12px 44px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { background: linear-gradient(135deg, #1e40af, #2563eb); color: #fff; padding: 20px 18px; border-radius: var(--r); margin-bottom: 14px; }
+  header h1 { font-size: 20px; margin-bottom: 4px; }
+  header p { font-size: 13px; opacity: 0.92; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 15px 16px; margin-bottom: 12px; }
+  h2 { font-size: 15.5px; margin-bottom: 8px; color: #0f172a; }
+  h3 { font-size: 13.8px; margin: 10px 0 4px; color: #1e293b; }
+  p, li { font-size: 13.3px; }
+  ol, ul { padding-left: 18px; }
+  li { margin-bottom: 5px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 11px 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; line-height: 1.5; margin: 7px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  pre code { background: transparent; padding: 0; color: inherit; }
+  .tip { background: var(--green-soft); border-left: 3px solid var(--green); padding: 9px 12px; border-radius: 8px; font-size: 12.8px; margin: 8px 0; }
+  .warn { background: var(--amber-soft); border-left: 3px solid var(--amber); padding: 9px 12px; border-radius: 8px; font-size: 12.8px; margin: 8px 0; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .pill { background: var(--blue-soft); border-radius: 10px; padding: 10px 12px; font-size: 12.8px; }
+  @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>BiliBridge v1.2 双端自动化配置手册</h1>
+    <p>零 Gemini API 费 ｜ iQOO 15 零视频堆积 ｜ 蓝/红军安全审计 + 18/18 离线单测全通过</p>
+  </header>
+
+  <section class="card">
+    <h2>📦 包内结构（解压即用）</h2>
+    <div class="grid">
+      <div class="pill"><strong><code>core/</code> 公共安全与分块核心</strong><br>脱敏、白名单、精确 412 正则、紧凑 <code>[00:05]</code>、≤28,000 字符切块（支持 ≥100 块）+ <code>EOF_CHECK</code></div>
+      <div class="pill"><strong><code>pc/</code> Windows 主力引擎</strong><br><code>bili_worker.py</code>、<code>bootstrap_pc.ps1</code>、<code>proxy_rules.example.txt</code>、<code>asr_fallback.py</code>、<code>video_slice.py</code>、<code>register_task.ps1</code></div>
+      <div class="pill"><strong><code>mobile/</code> iQOO 15 Termux 端</strong><br><code>bili_mobile.py</code>（纯 Python <code>yt-dlp</code>，无 <code>PNA</code>）、<code>setup_termux.sh</code>（自动写安装路径）</div>
+      <div class="pill"><strong><code>tests/</code> 全量离线单元测试</strong><br>18 条确定性用例（含并发锁、伪造域名、412 防误判、28k/≥100 块边界、CLI 守卫）</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🖥️ 第一部分：Windows PC 端（C3 主力引擎，约 5 分钟）</h2>
+    <ol>
+      <li>解压到固定目录（如 <code>D:\Tools\BiliBridge</code>），确保已安装 <strong>Python 3.11+</strong>。直接运行一键初始化脚本（自动体检、安装 <code>yutto</code> + <code>opencc</code>、生成 <code>config.json</code> 并跑 18/18 单测）：
+<pre><code>powershell -ExecutionPolicy Bypass -File .\pc\bootstrap_pc.ps1
+yutto login</code></pre>
+      </li>
+      <li>核对 <code>pc\config.json</code> 里的 <code>drive_bridge_dir</code> 是否指向你的同步目录（默认 <code>F:\学习资料\谷歌云盘\BiliBridge</code>）。</li>
+      <li><strong>代理分流（最关键一步，防 412）</strong>：打开 <code>pc\proxy_rules.example.txt</code>，将 Clash/Mihomo 或 Sing-box 的 <code>DIRECT</code> 规则复制到客户端（覆盖 <code>*.bilibili.com</code>、<code>*.bilivideo.com</code>、<code>*.biliapi.net</code>、<code>*.hdslb.com</code>、<code>*.b23.tv</code>、<code>*.b22.top</code>、<code>yutto.exe</code>）。</li>
+      <li>往 <code>BiliBridge\inbox\</code> 丢一个文本小文件（后缀 <code>.url</code>，内容直接贴 B 站分享文案），双击 <code>pc\run_once.bat</code> 验证 <code>done\</code> 产物。</li>
+      <li>确认无误后，右键运行 <code>pc\register_task.ps1</code>，即可开启<strong>登录自启 + 每 15 分钟静默自动扫盘</strong>。</li>
+    </ol>
+    <div class="tip"><strong>平时怎么用？</strong> 往 <code>BiliBridge\inbox\</code> 丢一个 <code>.url</code> 小文件即可，PC 自动清洗、拉字幕、简繁统一、切块落盘 <code>done\</code>，Google Drive 自动同步上云！</div>
+    <div class="warn"><strong>遇到无字幕老课 / 3 小时蜂考看画面？（已补齐 CLI 入口）</strong><br>
+      • 无字幕转文字：<code>pip install funasr-onnx onnxruntime</code> 后运行：<br>
+      <code>python pc\asr_fallback.py 课程.mp4 --model-dir 模型目录 --out-dir F:\学习资料\谷歌云盘\BiliBridge\done --source-id BVxxxx</code><br>
+      • 板书公式看画面：<code>python pc\video_slice.py 课程.mp4 --out-dir F:\学习资料\谷歌云盘\BiliBridge\done --fps 1 --threshold-min 55 --segment-min 50</code>（传 Drive 后用手机 Chrome <code>gemini.google.com</code> <code>+ → Drive</code> 挂载）。</div>
+  </section>
+
+  <section class="card">
+    <h2>📱 第二部分：iQOO 15 手机端（Termux C1-a 极速分享，约 8 分钟）</h2>
+    <ol>
+      <li>从 F-Droid / GitHub 安装 <strong>Termux</strong> 和 <strong>Termux:API</strong>（勿从停更的 Play 商店老版本装）。</li>
+      <li>把 <code>BiliBridge</code> 解压到手机 Termux 目录（推荐 <code>~/BiliBridge</code>，脚本已支持自动写入当前真实路径），运行一键安装脚本：
+<pre><code>cd ~/BiliBridge && bash mobile/setup_termux.sh</code></pre>
+        <p style="font-size:12px;color:#64748b;">脚本只装纯 Python 版 <code>yt-dlp</code>，严禁装 <code>yutto</code>。</p>
+      </li>
+      <li><strong>配置 Google Drive（<code>rclone</code>）</strong>：执行 <code>rclone config</code> 新建名为 <code>gdrive</code> 的 Drive 远程。
+        <br>⚠️ 若自建 GCP OAuth <code>client_id</code>，务必在 GCP 后台切到 <strong>In Production</strong>，并且<strong>切完必须重新执行 <code>rclone config reconnect gdrive:</code></strong>（限个人 <code>@gmail.com</code>），否则每 7 天过期！</li>
+      <li><strong>配置 B 站 Cookie（抓 AI 字幕需要）</strong>：导出 Netscape 格式 Cookie 到 <code>~/.config/bilibridge/bili_cookies.txt</code> 并锁权限：
+<pre><code>chmod 600 ~/.config/bilibridge/bili_cookies.txt</code></pre>
+      </li>
+      <li><strong>OriginOS 防杀保活四件套</strong>：设置 Termux「允许自启动」+「电池不优化」+「允许高后台耗电」+ 多任务下拉锁定，并在开发者选项开启「停用子进程限制」。</li>
+      <li><strong>平时怎么用？（3 步全自动）</strong>：B 站 App 点分享 → 选 <strong>Termux</strong> → 保持亮屏 2–5 秒，字幕自动上传至 <code>gdrive:BiliBridge/done</code> 并清空本地缓存！</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>🛡️ 内置安全与防翻车机制（已通过 18/18 单测）</h2>
+    <ul>
+      <li><strong>零凭据泄漏</strong>：所有日志自动脱敏 <code>SESSDATA</code> / <code>bili_jct</code> / <code>DedeUserID</code> / token；<code>.gitignore</code> 锁死 <code>config.json</code> 与 Cookie。</li>
+      <li><strong>防注入与防劫持</strong>：全链路 <code>shell=False</code>；严格拦截 <code>@</code> 伪造域名、反斜杠、非标端口与 <code>javascript:</code>；短链支持多跳并自动把相对 <code>Location</code> 绝对化，<code>HEAD</code> 遇 403/405/501 自动退化为只读 <code>GET Range</code>。</li>
+      <li><strong>防并发重入与误熔断</strong>：PC 用 OS 级 <code>msvcrt</code> 锁、手机用 <code>fcntl.flock</code> 锁；精确正则识别 <code>412</code> / <code>-352</code>（不会把 <code>BV1412</code> / <code>04:12</code> 误判停摆），命中后原子冷却 600s。</li>
+      <li><strong>防截断与防丢尾</strong>：所有 <code>.txt</code> 严格按渲染后 <code>≤28,000</code> 字符切块（已验证 ≥100 块不越界），文末必附 <code>=== EOF_CHECK ===</code> 哨兵——喂给 Gemini 后可顺口让它先复述文末标记，1 秒验证有无静默截断。</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "drive_bridge_dir": "F:\\学习资料\\谷歌云盘\\BiliBridge",
+  "yutto_cmd": "yutto",
+  "concurrency": 1,
+  "sleep_min_sec": 3.0,
+  "sleep_max_sec": 8.0,
+  "cooldown_sec_on_412": 600,
+  "max_chars_per_file": 28000,
+  "subtitle_bucket_sec": 10,
+  "to_simplified": true,
+  "enable_asr_fallback": false,
+  "enable_video_slice_for_tagged": false,
+  "video_slice_threshold_min": 55,
+  "video_slice_segment_min": 50
+}

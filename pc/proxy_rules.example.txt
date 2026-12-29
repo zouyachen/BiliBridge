@@ -1,0 +1,32 @@
+# BiliBridge PC TUN 代理 DIRECT 直连规则模板（防 412 风控）
+# 请按你实际使用的代理客户端复制对应片段，务必放在兜底 MATCH / final 规则之前！
+
+=== 1. Clash / Mihomo (YAML rules:) ===
+- PROCESS-NAME,yutto.exe,DIRECT
+- DOMAIN-SUFFIX,bilibili.com,DIRECT
+- DOMAIN-SUFFIX,bilivideo.com,DIRECT
+- DOMAIN-SUFFIX,biliapi.net,DIRECT
+- DOMAIN-SUFFIX,hdslb.com,DIRECT
+- DOMAIN-SUFFIX,b23.tv,DIRECT
+- DOMAIN-SUFFIX,b22.top,DIRECT
+
+=== 2. Sing-box (JSON route.rules[]) ===
+{
+  "process_name": ["yutto.exe"],
+  "outbound": "direct"
+},
+{
+  "domain_suffix": [
+    "bilibili.com",
+    "bilivideo.com",
+    "biliapi.net",
+    "hdslb.com",
+    "b23.tv",
+    "b22.top"
+  ],
+  "outbound": "direct"
+}
+
+=== 3. 验证直连是否生效 ===
+# 在 PowerShell 执行（正常应返回 JSON，而不是 HTTP 412）：
+# Invoke-RestMethod "https://api.bilibili.com/x/web-interface/nav"

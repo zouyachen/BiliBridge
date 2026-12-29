@@ -1,0 +1,5 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -euo pipefail
+# B站 App 分享 -> Termux 时会自动执行 ~/bin/termux-url-opener "$1"
+INSTALL_DIR="$HOME/BiliBridge"
+exec python3 "$INSTALL_DIR/mobile/bili_mobile.py" "${1:-}"
