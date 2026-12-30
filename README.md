@@ -29,8 +29,9 @@ curl -fsSLo ~/quick_setup_termux.sh https://raw.githubusercontent.com/zouyachen/
 ```
 
 ### 3. 其他直连下载
-- **最新 Release 压缩包**：`https://github.com/zouyachen/BiliBridge/releases/latest/download/BiliBridge_v1.2.1_termux.zip`
-- **main 分支源码包**：`https://github.com/zouyachen/BiliBridge/archive/refs/heads/main.zip`
+- **v1.2.1 稳定版直连 zip**：[BiliBridge v1.2.1.zip](https://github.com/zouyachen/BiliBridge/archive/refs/tags/v1.2.1.zip)
+- **main 分支最新源码包**：[BiliBridge main.zip](https://github.com/zouyachen/BiliBridge/archive/refs/heads/main.zip)
+- **Google Drive 备份（含 `BiliBridge_v1.2.1_termux.zip`）**：`BiliBridge_交付包`
 
 ### 4. OriginOS 保活设置
 Termux 开启：**允许自启动** + **电池不优化** + **允许高后台耗电** + **多任务下拉锁定**，并在开发者选项开启 **停用子进程限制**。

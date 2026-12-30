@@ -29,7 +29,7 @@ pkg install -y python python-pip ffmpeg rclone termux-api curl unzip
 # 3) 自动定位、下载并解压 BiliBridge（优先本地最新包，否则从 GitHub 直连拉取）
 echo "[3/6] 查找或从 GitHub 下载 BiliBridge..."
 TARGET_DIR="$HOME/BiliBridge"
-GH_RELEASE_ZIP="https://github.com/zouyachen/BiliBridge/releases/latest/download/BiliBridge_v1.2.1_termux.zip"
+GH_RELEASE_ZIP="https://github.com/zouyachen/BiliBridge/archive/refs/tags/v1.2.1.zip"
 GH_ARCHIVE_ZIP="https://github.com/zouyachen/BiliBridge/archive/refs/heads/main.zip"
 if [ -f "$TARGET_DIR/mobile/setup_termux.sh" ]; then
     echo "已检测到现有目录：$TARGET_DIR"
@@ -65,6 +65,11 @@ else
         mv "$TMP_UNZIP/BiliBridge" "$TARGET_DIR"
     elif [ -f "$TMP_UNZIP/BiliBridge-main/mobile/setup_termux.sh" ]; then
         mv "$TMP_UNZIP/BiliBridge-main" "$TARGET_DIR"
+    else
+        FOUND_DIR="$(find "$TMP_UNZIP" -maxdepth 2 -type f -path '*/mobile/setup_termux.sh' 2>/dev/null | head -n 1 || true)"
+        if [ -n "$FOUND_DIR" ]; then
+            mv "$(dirname "$(dirname "$FOUND_DIR")")" "$TARGET_DIR"
+        fi
     fi
     rm -rf "$TMP_UNZIP"
     if [ ! -f "$TARGET_DIR/mobile/setup_termux.sh" ]; then
